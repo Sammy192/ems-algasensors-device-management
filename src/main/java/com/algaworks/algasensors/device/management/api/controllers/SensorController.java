@@ -1,6 +1,7 @@
 package com.algaworks.algasensors.device.management.api.controllers;
 
 import com.algaworks.algasensors.device.management.api.dto.SensorInputDTO;
+import com.algaworks.algasensors.device.management.api.dto.SensorOutputDTO;
 import com.algaworks.algasensors.device.management.common.IdGenerator;
 import com.algaworks.algasensors.device.management.domain.models.Sensor;
 import com.algaworks.algasensors.device.management.domain.models.SensorId;
@@ -18,7 +19,7 @@ public class SensorController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Sensor create(@RequestBody SensorInputDTO sensorInputDTO) {
+    public SensorOutputDTO create(@RequestBody SensorInputDTO sensorInputDTO) {
         Sensor sensor = Sensor.builder()
                 .id(new SensorId(IdGenerator.generateTSID()))
                 .name(sensorInputDTO.getName())
@@ -29,7 +30,17 @@ public class SensorController {
                 .enabled(false)
                 .build();
 
-        return sensorRepository.saveAndFlush(sensor);
+        sensor = sensorRepository.saveAndFlush(sensor);
+
+        return SensorOutputDTO.builder()
+                .id(sensor.getId().getId())
+                .name(sensor.getName())
+                .ip(sensor.getIp())
+                .location(sensor.getLocation())
+                .protocol(sensor.getProtocol())
+                .model(sensor.getModel())
+                .enabled(sensor.getEnabled())
+                .build();
     }
 
 }
